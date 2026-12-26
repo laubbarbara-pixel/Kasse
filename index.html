@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Festkasse" />
+  <title>Getränke-Festkasse</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230f172a'/%3E%3Ctext x='64' y='88' font-size='72' text-anchor='middle'%3E%F0%9F%8D%BA%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%230f172a'/%3E%3Ctext x='90' y='122' font-size='96' text-anchor='middle'%3E%F0%9F%8D%BA%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --dark: #0f172a;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #0ea5e9;
+      --accent-dark: #0284c7;
+      --green: #16a34a;
+      --amber: #d97706;
+      --amber-bg: #fef3c7;
+      --red: #dc2626;
+      --red-bg: #fee2e2;
+      --radius: 12px;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    }
+
+    input, select, textarea, button {
+      font-family: inherit;
+      font-size: 16px;
+      touch-action: manipulation;
+    }
+
+    /* Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--dark);
+      color: #fff;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 0 14px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .topbar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 1.02rem;
+    }
+
+    .badge-sync {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      background: #475569;
+      color: #fff;
+    }
+    .badge-sync.online { background: var(--green); }
+
+    .staff-chip {
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.22);
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      padding: 10px 4px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+    }
+
+    .tab-btn.active { color: #fff; border-bottom-color: var(--accent); }
+
+    .container { max-width: 720px; margin: 0 auto; padding: 12px; }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border-light);
+    }
+
+    .section-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 14px 0 8px 2px;
+    }
+    .section-title:first-child { margin-top: 2px; }
+
+    /* Pills */
+    .pills-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill.active { background: var(--dark); color: #fff; border-color: var(--dark); }
+    .pill.open-pill { background: var(--amber-bg); border-color: #f59e0b; color: #92400e; }
+    .pill.open-pill.active { background: var(--amber); color: #fff; border-color: var(--amber); }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-weight: 700;
+      font-size: 0.94rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--dark); color: #fff; }
+    .btn-accent { background: var(--accent-dark); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: var(--red-bg); color: var(--red); border: 1px solid #fca5a5; }
+    .btn-sm { padding: 7px 10px; font-size: 0.85rem; border-radius: 8px; }
+    .btn-block { width: 100%; }
+
+    /* Drinks Grid with category colors & inline minus */
+    .drinks-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+
+    .drink-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--cat-color, var(--accent));
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: left;
+      cursor: pointer;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 76px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      user-select: none;
+    }
+    .drink-tile:active { background: #e0f2fe; border-color: var(--accent); }
+    .drink-tile.soldout {
+      opacity: 0.45;
+      background: #f8fafc;
+      border-style: dashed;
+      cursor: not-allowed;
+    }
+    .drink-tile.soldout .drink-name { text-decoration: line-through; color: var(--muted); }
+
+    .drink-name {
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: var(--text);
+      padding-right: 28px;
+      margin-bottom: 4px;
+    }
+    .drink-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .drink-price { font-size: 0.9rem; color: var(--muted); font-weight: 600; }
+    .drink-badge {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      background: var(--accent-dark);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      min-width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 6px;
+    }
+    .tile-minus {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid #fca5a5;
+      background: var(--red-bg);
+      color: var(--red);
+      font-weight: 900;
+      font-size: 1.05rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .status-tag {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      margin-top: 3px;
+      width: fit-content;
+    }
+    .status-tag.soldout { background: var(--red-bg); color: var(--red); }
+    .status-tag.aktion { background: var(--amber-bg); color: #92400e; }
+
+    /* Inputs */
+    .input-row { display: flex; gap: 8px; margin-top: 8px; }
+    .input {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #fff;
+      color: var(--text);
+      min-width: 0;
+    }
+    .input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+
+    /* Cart Bar */
+    .cart-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 35;
+      background: var(--dark);
+      color: #fff;
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)) 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.25);
+    }
+    .cart-bar.hidden { display: none; }
+    .cart-info { font-size: 0.88rem; line-height: 1.25; }
+    .cart-total { font-size: 1.15rem; font-weight: 800; }
+
+    /* Tables */
+    .table-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .table-title { font-size: 1.12rem; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+    .table-meta { font-size: 0.78rem; color: var(--muted); margin-bottom: 6px; }
+    .table-total { font-size: 1.15rem; font-weight: 800; color: var(--accent-dark); }
+
+    .item-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      font-size: 0.94rem;
+      border-bottom: 1px dashed var(--border-light);
+    }
+    .item-line:last-child { border-bottom: none; }
+    .table-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+
+    .banner-open {
+      background: var(--amber-bg);
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+
+    /* Manage List */
+    .manage-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 6px;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      background: #fff;
+      margin-bottom: 6px;
+    }
+    .manage-info { flex: 1; min-width: 0; }
+    .manage-name { font-weight: 700; font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .manage-price { font-size: 0.84rem; color: var(--muted); }
+    .cat-select { border: 1px solid var(--border); border-radius: 8px; padding: 5px 6px; font-size: 0.82rem; background: #f8fafc; max-width: 108px; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 560px;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 18px 18px 0 0;
+      padding: 16px 16px calc(18px + env(safe-area-inset-bottom, 0px)) 16px;
+      box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.25);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .modal-title { font-size: 1.15rem; font-weight: 800; }
+
+    .pay-item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border-light);
+      gap: 8px;
+    }
+    .qty-control { display: flex; align-items: center; gap: 6px; }
+    .qty-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-weight: 800;
+      font-size: 1.15rem;
+      cursor: pointer;
+    }
+
+    .pay-summary-box {
+      background: #e0f2fe;
+      border: 2px solid var(--accent);
+      border-radius: 12px;
+      padding: 12px;
+      margin: 12px 0;
+    }
+    .pay-summary-main { display: flex; justify-content: space-between; font-size: 1.25rem; font-weight: 800; color: var(--dark); }
+    .pay-summary-sub { display: flex; justify-content: space-between; font-size: 0.9rem; color: #0369a1; margin-top: 4px; font-weight: 600; }
+
+    .cash-pills { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 8px; }
+    .cash-pill {
+      padding: 8px 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .stat-box { background: #f8fafc; border: 1px solid var(--border-light); border-radius: 10px; padding: 12px; }
+    .stat-label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+    .stat-value { font-size: 1.32rem; font-weight: 800; margin-top: 2px; }
+
+    .toast {
+      position: fixed;
+      top: calc(70px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--dark);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+    .toast.show { opacity: 1; }
+    .empty-state { text-align: center; padding: 32px 16px; color: var(--muted); }
+    .muted { color: var(--muted); font-size: 0.88rem; }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="topbar-head">
+      <div class="brand">
+        <span>🍺</span>
+        <span>Festkasse</span>
+        <span id="syncBadge" class="badge-sync">Lokal</span>
+      </div>
+      <button id="staffChipBtn" class="staff-chip">👤 Bedienung wählen</button>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tables">Tische (<span id="openTablesCount">0</span>)</button>
+      <button class="tab-btn" data-tab="order">Bestellen</button>
+      <button class="tab-btn" data-tab="summary">Abschluss</button>
+      <button class="tab-btn" data-tab="drinks">Getränke</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- TAB: TISCHE -->
+    <section id="view-tables" class="view active">
+      <div id="tablesQuickWrap" class="card" style="display:none;">
+        <div class="muted" style="margin-bottom:6px;font-weight:600;">Offene Tische:</div>
+        <div id="tablesQuickPills" class="pills-wrap"></div>
+      </div>
+      <div id="tablesList"></div>
+    </section>
+
+    <!-- TAB: BESTELLEN -->
+    <section id="view-order" class="view">
+      <div class="card">
+        <div class="muted" style="font-weight:700;margin-bottom:6px;">Tisch / Name wählen:</div>
+        <div id="orderOpenPills" class="pills-wrap" style="margin-bottom:8px;"></div>
+        <div id="orderQuickPills" class="pills-wrap"></div>
+        <div class="input-row">
+          <input id="customTableInput" class="input" type="text" placeholder="Eigene Tischnr. (z. B. T12, Bar, Müller)" />
+          <button id="setCustomTableBtn" class="btn btn-outline">Wählen</button>
+        </div>
+        <div id="orderOpenBanner" class="banner-open" style="display:none;"></div>
+      </div>
+      <div id="orderDrinksContainer"></div>
+    </section>
+
+    <!-- TAB: ABSCHLUSS -->
+    <section id="view-summary" class="view">
+      <div class="card">
+        <div class="stat-grid">
+          <div class="stat-box">
+            <div class="stat-label">Kassierter Umsatz</div>
+            <div class="stat-value" id="statRevenue">0,00 €</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Offen auf Tischen</div>
+            <div class="stat-value" id="statOpen" style="color:var(--amber);">0,00 €</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button id="exportCsvBtn" class="btn btn-accent">CSV-Abschluss</button>
+          <button id="resetDayBtn" class="btn btn-danger">Tages-Reset</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-title" style="margin-top:0;">Umsatz pro Bedienung</div>
+        <div id="summaryStaffList"></div>
+      </div>
+      <div class="card">
+        <div class="section-title" style="margin-top:0;">Verkaufte Artikel</div>
+        <div id="summaryItemsList"></div>
+      </div>
+    </section>
+
+    <!-- TAB: GETRÄNKE -->
+    <section id="view-drinks" class="view">
+      <div class="card">
+        <div class="section-title" style="margin-top:0;">Schnell-Liste (Text einfügen / kopieren)</div>
+        <div class="muted" style="margin-bottom:8px;">Pro Zeile: <strong>Kategorie; Name; Preis; Status</strong> (Status optional: Verfügbar, Ausverkauft, Aktion).</div>
+        <textarea id="quickListInput" class="input" rows="7" style="width:100%;font-family:monospace;font-size:0.86rem;line-height:1.4;resize:vertical;" placeholder="Bier; Bier 0,5l; 3,80&#10;Alkoholfrei; Apfelschorle 0,5l; 3,00"></textarea>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+          <button id="loadQuickListBtn" class="btn btn-outline btn-sm">📋 Aktuelle Liste laden</button>
+          <button id="copyQuickListBtn" class="btn btn-outline btn-sm">📤 Kopieren (WhatsApp)</button>
+        </div>
+        <button id="applyQuickListBtn" class="btn btn-accent btn-block" style="margin-top:8px;">✅ Liste übernehmen</button>
+      </div>
+
+      <div class="card">
+        <div class="section-title" style="margin-top:0;">Bedienungen verwalten</div>
+        <div class="input-row">
+          <input id="newStaffInput" class="input" type="text" placeholder="Name (z. B. Tobi, Babs, Anna)" />
+          <button id="addStaffBtn" class="btn btn-outline">Hinzufügen</button>
+        </div>
+        <div id="manageStaffList" class="pills-wrap" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title" style="margin-top:0;">Neues Getränk / Artikel</div>
+        <div class="input-row">
+          <input id="newDrinkName" class="input" type="text" placeholder="Name (z. B. Radler 0,5l)" />
+          <input id="newDrinkPrice" class="input" type="number" step="0.10" min="0" inputmode="decimal" placeholder="Preis €" style="max-width:105px;" />
+        </div>
+        <div class="input-row">
+          <select id="newDrinkCat" class="input"></select>
+          <button id="addDrinkBtn" class="btn btn-primary">Hinzufügen</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title" style="margin-top:0;">Kategorien</div>
+        <div class="input-row">
+          <input id="newCatInput" class="input" type="text" placeholder="Neue Kategorie" />
+          <button id="addCatBtn" class="btn btn-outline">Anlegen</button>
+        </div>
+        <div id="categoriesList" class="pills-wrap" style="margin-top:10px;"></div>
+      </div>
+
+      <div id="manageDrinksContainer"></div>
+    </section>
+  </div>
+
+  <!-- Sticky Cart Bar -->
+  <div id="cartBar" class="cart-bar hidden">
+    <div class="cart-info">
+      <div id="cartLabel">Tisch —</div>
+      <div class="cart-total" id="cartTotal">0,00 €</div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button id="clearCartBtn" class="btn btn-outline btn-sm" style="background:transparent;color:#fff;border-color:#475569;">Leeren</button>
+      <button id="bookCartBtn" class="btn btn-green">Buchen</button>
+    </div>
+  </div>
+
+  <!-- Staff Select Modal -->
+  <div id="staffModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title">Wer bedient auf diesem Handy?</div>
+        <button id="closeStaffModalBtn" class="btn btn-outline btn-sm">Schließen</button>
+      </div>
+      <div class="muted" style="margin-bottom:10px;">Jede Bedienung wählt ihren Namen – so werden alle Kassierungen im Abschluss sauber pro Person gezählt.</div>
+      <div id="staffSelectGrid" class="drinks-grid"></div>
+    </div>
+  </div>
+
+  <!-- Pay Modal (Pro Person) -->
+  <div id="payModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title" id="payModalTitle">Tisch bezahlen</div>
+        <button id="closePayModalBtn" class="btn btn-outline btn-sm">Schließen</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:8px;">
+        <button id="paySelectAllBtn" class="btn btn-outline btn-sm" style="flex:1;">Alles (ganzer Tisch)</button>
+        <button id="paySelectNoneBtn" class="btn btn-outline btn-sm" style="flex:1;">Nichts (Reset)</button>
+      </div>
+      <div id="payItemsList"></div>
+      <div id="paySelectedPreview" class="muted" style="margin-top:8px;font-size:0.84rem;"></div>
+      <div class="pay-summary-box">
+        <div class="pay-summary-main">
+          <span>Diese Person zahlt:</span>
+          <span id="paySelectedTotal">0,00 €</span>
+        </div>
+        <div class="pay-summary-sub">
+          <span>Rest am Tisch danach:</span>
+          <span id="payRemainingTotal">0,00 €</span>
+        </div>
+      </div>
+      <div class="cash-pills">
+        <button class="cash-pill" data-cash="exact">Passend</button>
+        <button class="cash-pill" data-cash="5">5 €</button>
+        <button class="cash-pill" data-cash="10">10 €</button>
+        <button class="cash-pill" data-cash="20">20 €</button>
+        <button class="cash-pill" data-cash="50">50 €</button>
+      </div>
+      <div class="input-row" style="align-items:center;">
+        <label for="cashGivenInput" style="font-weight:700;font-size:0.9rem;white-space:nowrap;">Gegeben (€):</label>
+        <input id="cashGivenInput" class="input" type="number" step="0.10" min="0" inputmode="decimal" placeholder="z. B. 20" />
+        <span id="cashChangeOut" style="font-weight:800;min-width:98px;text-align:right;color:var(--green);">—</span>
+      </div>
+      <button id="confirmPayBtn" class="btn btn-green btn-block" style="margin-top:12px;">Auswahl bezahlt</button>
+    </div>
+  </div>
+
+  <!-- Rename Table Modal -->
+  <div id="renameModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title">Tischnummer ändern</div>
+        <button id="closeRenameModalBtn" class="btn btn-outline btn-sm">Abbrechen</button>
+      </div>
+      <div class="muted" style="margin-bottom:8px;">Ist der neue Tisch schon offen, werden beide automatisch zusammengeführt.</div>
+      <input id="renameTableInput" class="input" type="text" style="width:100%;" />
+      <button id="confirmRenameBtn" class="btn btn-primary btn-block" style="margin-top:12px;">Speichern</button>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div id="confirmModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head"><div class="modal-title" id="confirmTitle">Bestätigen</div></div>
+      <div id="confirmText" style="margin-bottom:14px;"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button id="confirmCancelBtn" class="btn btn-outline">Abbrechen</button>
+        <button id="confirmOkBtn" class="btn btn-danger">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <!-- Optional: Firebase Echtzeit-Sync (hier deine firebaseConfig eintragen) -->
+  <script type="module">
+    const FIREBASE_CONFIG = {
+      // Trage hier deine Daten aus der Firebase-Konsole ein, sobald du sie hast:
+      // apiKey: "...",
+      // authDomain: "...",
+      // projectId: "...",
+      // storageBucket: "...",
+      // messagingSenderId: "...",
+      // appId: "..."
+    };
+
+    const STORAGE_KEY = "festkasse_team_v1";
+    const STAFF_KEY = "festkasse_current_staff";
+
+    const DEFAULT_CATEGORIES = [
+      "Bier",
+      "Biermischgetränk",
+      "Alkoholfrei",
+      "Wein",
+      "Zubehör / Glas"
+    ];
+    const CAT_COLORS = {
+      "Bier": "#f59e0b",
+      "Biermischgetränk": "#ea580c",
+      "Alkoholfrei": "#0ea5e9",
+      "Wein": "#9333ea",
+      "Zubehör / Glas": "#64748b"
+    };
+    const DEFAULT_DRINKS = [
+      { id: "G01", name: "Bier 0,5l", price: 3.80, category: "Bier" },
+      { id: "G02", name: "Hefe Weizen 0,5l", price: 3.80, category: "Bier" },
+      { id: "G03", name: "Kristall Weizen 0,5l", price: 3.80, category: "Bier" },
+      { id: "G04", name: "Alkoholfreies Hefe 0,5l", price: 3.80, category: "Bier" },
+      { id: "G05", name: "Cola Weizen 0,5l", price: 3.80, category: "Bier" },
+      { id: "G06", name: "Russ süß", price: 3.80, category: "Biermischgetränk" },
+      { id: "G07", name: "Russ sauer", price: 3.80, category: "Biermischgetränk" },
+      { id: "G08", name: "Radler süß", price: 3.80, category: "Biermischgetränk" },
+      { id: "G09", name: "Radler sauer", price: 3.80, category: "Biermischgetränk" },
+      { id: "G10", name: "Sprudel süß 0,5l", price: 3.00, category: "Alkoholfrei" },
+      { id: "G11", name: "Sprudel sauer 0,5l", price: 3.00, category: "Alkoholfrei" },
+      { id: "G12", name: "Apfelschorle 0,5l", price: 3.00, category: "Alkoholfrei" },
+      { id: "G13", name: "Spezi 0,5l", price: 3.00, category: "Alkoholfrei" },
+      { id: "G14", name: "Cola 0,33l", price: 3.00, category: "Alkoholfrei" },
+      { id: "G15", name: "Weinschorle rot sauer 0,25l", price: 3.50, category: "Wein" },
+      { id: "G16", name: "Weinschorle weiß sauer 0,25l", price: 3.50, category: "Wein" },
+      { id: "G17", name: "Weinschorle süß rot 0,25l", price: 3.50, category: "Wein" },
+      { id: "G18", name: "Weinschorle süß weiß 0,25l", price: 3.50, category: "Wein" },
+      { id: "G19", name: "Wein rot 0,25l", price: 4.00, category: "Wein" },
+      { id: "G20", name: "Wein weiß 0,25l", price: 4.00, category: "Wein" },
+      { id: "G21", name: "Flasche Wein", price: 15.00, category: "Wein" },
+      { id: "G22", name: "Glas (für Flasche Wein)", price: 0.00, category: "Zubehör / Glas" }
+    ];
+    const DEFAULT_STAFF = ["Tobi", "Bedienung 2", "Bedienung 3", "Bedienung 4", "Bedienung 5"];
+
+    let state = loadLocalState();
+    let currentStaff = localStorage.getItem(STAFF_KEY) || "";
+    let selectedTable = "T1";
+    let cart = {};
+    let payingTable = null;
+    let paySelection = {};
+    let renamingTable = null;
+    let confirmCallback = null;
+    let dbDocRef = null;
+    let setDocFn = null;
+
+    function defaultState() {
+      return {
+        categories: [...DEFAULT_CATEGORIES],
+        drinks: DEFAULT_DRINKS.map(d => ({ ...d })),
+        staff: [...DEFAULT_STAFF],
+        tables: {},
+        tableMeta: {},
+        sales: []
+      };
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const p = JSON.parse(raw);
+        return {
+          categories: Array.isArray(p.categories) && p.categories.length ? p.categories : [...DEFAULT_CATEGORIES],
+          drinks: Array.isArray(p.drinks) && p.drinks.length ? p.drinks : DEFAULT_DRINKS.map(d => ({ ...d })),
+          staff: Array.isArray(p.staff) && p.staff.length ? p.staff : [...DEFAULT_STAFF],
+          tables: p.tables && typeof p.tables === "object" ? p.tables : {},
+          tableMeta: p.tableMeta && typeof p.tableMeta === "object" ? p.tableMeta : {},
+          sales: Array.isArray(p.sales) ? p.sales : []
+        };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (dbDocRef && setDocFn) {
+        setDocFn(dbDocRef, state).catch(err => console.warn("Sync-Fehler:", err));
+      }
+    }
+
+    async function initFirebaseIfConfigured() {
+      if (!FIREBASE_CONFIG.apiKey || !FIREBASE_CONFIG.projectId) return;
+      try {
+        const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+        const { getFirestore, doc, onSnapshot, setDoc } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+        const app = initializeApp(FIREBASE_CONFIG);
+        const db = getFirestore(app);
+        dbDocRef = doc(db, "festkasse", "live");
+        setDocFn = setDoc;
+
+        const badge = document.getElementById("syncBadge");
+        onSnapshot(dbDocRef, (snap) => {
+          badge.textContent = "Live-Sync";
+          badge.classList.add("online");
+          if (snap.exists()) {
+            const p = snap.data();
+            state = {
+              categories: Array.isArray(p.categories) && p.categories.length ? p.categories : [...DEFAULT_CATEGORIES],
+              drinks: Array.isArray(p.drinks) ? p.drinks : DEFAULT_DRINKS.map(d => ({ ...d })),
+              staff: Array.isArray(p.staff) && p.staff.length ? p.staff : [...DEFAULT_STAFF],
+              tables: p.tables && typeof p.tables === "object" ? p.tables : {},
+              tableMeta: p.tableMeta && typeof p.tableMeta === "object" ? p.tableMeta : {},
+              sales: Array.isArray(p.sales) ? p.sales : []
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            renderAll();
+          } else {
+            saveState();
+          }
+        }, () => {
+          badge.textContent = "Lokal";
+          badge.classList.remove("online");
+        });
+      } catch (e) {
+        console.warn("Firebase nicht aktiv:", e);
+      }
+    }
+
+    function fmt(n) { return (Number(n) || 0).toFixed(2).replace(".", ",") + " €"; }
+    function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+    function cssId(s) { return String(s).replace(/[^a-zA-Z0-9_-]/g, "_"); }
+    function vibrate(ms = 20) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch {} }
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    function openConfirm(title, text, onOk) {
+      document.getElementById("confirmTitle").textContent = title;
+      document.getElementById("confirmText").textContent = text;
+      confirmCallback = onOk;
+      document.getElementById("confirmModal").classList.add("open");
+    }
+    function closeConfirm() { document.getElementById("confirmModal").classList.remove("open"); confirmCallback = null; }
+
+    function sumItems(items) { return Object.values(items || {}).reduce((s, it) => s + it.price * it.qty, 0); }
+    function countItems(items) { return Object.values(items || {}).reduce((s, it) => s + it.qty, 0); }
+
+    // Staff
+    function updateStaffChip() {
+      document.getElementById("staffChipBtn").textContent = currentStaff ? `👤 ${currentStaff}` : "👤 Bedienung wählen";
+    }
+    function openStaffModal() {
+      const grid = document.getElementById("staffSelectGrid");
+      grid.innerHTML = state.staff.map(name =>
+        `<button class="btn ${currentStaff === name ? "btn-primary" : "btn-outline"}" data-pickstaff="${esc(name)}" style="padding:14px 10px;">${esc(name)}</button>`
+      ).join("");
+      grid.querySelectorAll("[data-pickstaff]").forEach(b => b.addEventListener("click", () => {
+        currentStaff = b.dataset.pickstaff;
+        localStorage.setItem(STAFF_KEY, currentStaff);
+        updateStaffChip();
+        document.getElementById("staffModal").classList.remove("open");
+        toast(`Aktiv als: ${currentStaff}`);
+      }));
+      document.getElementById("staffModal").classList.add("open");
+    }
+    document.getElementById("staffChipBtn").addEventListener("click", openStaffModal);
+    document.getElementById("closeStaffModalBtn").addEventListener("click", () => {
+      document.getElementById("staffModal").classList.remove("open");
+    });
+
+    // Tabs
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + tab));
+      renderAll();
+    }
+    document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+
+    // Render Tables
+    function renderTables() {
+      const names = Object.keys(state.tables).sort((a, b) => a.localeCompare(b, "de", { numeric: true }));
+      document.getElementById("openTablesCount").textContent = names.length;
+      const quickWrap = document.getElementById("tablesQuickWrap");
+      const quickPills = document.getElementById("tablesQuickPills");
+      const list = document.getElementById("tablesList");
+
+      if (!names.length) {
+        quickWrap.style.display = "none";
+        list.innerHTML = `<div class="card empty-state"><div style="font-size:2rem;margin-bottom:6px;">🍻</div><div style="font-weight:700;">Keine offenen Tische</div><div class="muted" style="margin-top:4px;">Wechsle auf „Bestellen“, um Getränke auf einen Tisch zu buchen.</div></div>`;
+        return;
+      }
+
+      quickWrap.style.display = "block";
+      quickPills.innerHTML = names.map(t => `<button class="pill open-pill" data-scroll="${esc(t)}">${esc(t)} (${countItems(state.tables[t])})</button>`).join("");
+      quickPills.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+        const el = document.getElementById("table-card-" + cssId(b.dataset.scroll));
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }));
+
+      list.innerHTML = names.map(t => {
+        const items = state.tables[t];
+        const meta = state.tableMeta && state.tableMeta[t];
+        const metaHtml = meta && meta.lastBy ? `<div class="table-meta">Zuletzt gebucht von ${esc(meta.lastBy)}</div>` : "";
+        const lines = Object.values(items).map(it =>
+          `<div class="item-line"><span><strong>${it.qty}×</strong> ${esc(it.name)}</span><span style="font-weight:700;">${fmt(it.price * it.qty)}</span></div>`
+        ).join("");
+        return `<div class="card" id="table-card-${cssId(t)}">
+          <div class="table-card-head">
+            <div class="table-title">${esc(t)} <button class="btn btn-outline btn-sm" data-rename="${esc(t)}" title="Umbenennen">✏️</button></div>
+            <div class="table-total">${fmt(sumItems(items))}</div>
+          </div>
+          ${metaHtml}
+          <div>${lines}</div>
+          <div class="table-actions">
+            <button class="btn btn-outline" data-addmore="${esc(t)}">+ Nachbestellen</button>
+            <button class="btn btn-green" data-pay="${esc(t)}">Bezahlen</button>
+          </div>
+        </div>`;
+      }).join("");
+
+      list.querySelectorAll("[data-addmore]").forEach(b => b.addEventListener("click", () => {
+        selectedTable = b.dataset.addmore; switchTab("order");
+      }));
+      list.querySelectorAll("[data-pay]").forEach(b => b.addEventListener("click", () => openPayModal(b.dataset.pay)));
+      list.querySelectorAll("[data-rename]").forEach(b => b.addEventListener("click", () => openRenameModal(b.dataset.rename)));
+    }
+
+    // Render Order
+    function renderOrder() {
+      const openNames = Object.keys(state.tables).sort((a, b) => a.localeCompare(b, "de", { numeric: true }));
+      const openPills = document.getElementById("orderOpenPills");
+      openPills.innerHTML = openNames.map(t =>
+        `<button class="pill open-pill ${selectedTable === t ? "active" : ""}" data-sel="${esc(t)}">${esc(t)} (${countItems(state.tables[t])})</button>`
+      ).join("");
+      openPills.style.display = openNames.length ? "flex" : "none";
+
+      const quickPills = document.getElementById("orderQuickPills");
+      quickPills.innerHTML = Array.from({ length: 10 }, (_, i) => "T" + (i + 1)).map(t =>
+        `<button class="pill ${selectedTable === t ? "active" : ""}" data-sel="${t}">${t}</button>`
+      ).join("");
+
+      document.querySelectorAll("[data-sel]").forEach(b => b.addEventListener("click", () => {
+        selectedTable = b.dataset.sel; renderOrder(); renderCartBar();
+      }));
+
+      const banner = document.getElementById("orderOpenBanner");
+      if (state.tables[selectedTable]) {
+        banner.style.display = "block";
+        banner.textContent = `${selectedTable} ist offen: ${countItems(state.tables[selectedTable])} Posten (${fmt(sumItems(state.tables[selectedTable]))}). Neue Buchung wird dazuaddiert.`;
+      } else {
+        banner.style.display = "none";
+      }
+
+      const container = document.getElementById("orderDrinksContainer");
+      container.innerHTML = state.categories.map(cat => {
+        const list = state.drinks.filter(d => d.category === cat);
+        if (!list.length) return "";
+        const col = CAT_COLORS[cat] || "#0ea5e9";
+        return `<div class="section-title">${esc(cat)}</div><div class="drinks-grid">${
+          list.map(d => {
+            const q = cart[d.id] ? cart[d.id].qty : 0;
+            const st = (d.status || "Verfügbar").toLowerCase();
+            const isSoldOut = st === "ausverkauft";
+            const isAktion = st === "aktion";
+            const tag = isSoldOut
+              ? `<span class="status-tag soldout">Ausverkauft</span>`
+              : (isAktion ? `<span class="status-tag aktion">Aktion</span>` : "");
+            return `<div class="drink-tile ${isSoldOut ? "soldout" : ""}" style="--cat-color:${col};" data-drink="${esc(d.id)}">
+              ${q > 0 ? `<span class="drink-badge">${q}</span>` : ""}
+              <div>
+                <div class="drink-name">${esc(d.name)}</div>
+                ${tag}
+              </div>
+              <div class="drink-bottom">
+                <div class="drink-price">${fmt(d.price)}</div>
+                ${q > 0 ? `<button type="button" class="tile-minus" data-minus="${esc(d.id)}" aria-label="Minus">−</button>` : ""}
+              </div>
+            </div>`;
+          }).join("")
+        }</div>`;
+      }).join("");
+
+      container.querySelectorAll("[data-drink]").forEach(el => el.addEventListener("click", (e) => {
+        if (e.target.closest("[data-minus]")) return;
+        const d = state.drinks.find(x => x.id === el.dataset.drink);
+        if (!d || (d.status || "").toLowerCase() === "ausverkauft") return;
+        if (!cart[d.id]) cart[d.id] = { name: d.name, price: d.price, qty: 0 };
+        cart[d.id].qty += 1;
+        vibrate(18);
+        renderOrder(); renderCartBar();
+      }));
+      container.querySelectorAll("[data-minus]").forEach(btn => btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const id = btn.dataset.minus;
+        if (!cart[id]) return;
+        cart[id].qty -= 1;
+        if (cart[id].qty <= 0) delete cart[id];
+        vibrate(12);
+        renderOrder(); renderCartBar();
+      }));
+    }
+
+    function renderCartBar() {
+      const bar = document.getElementById("cartBar");
+      const count = countItems(cart);
+      if (!count) { bar.classList.add("hidden"); return; }
+      bar.classList.remove("hidden");
+      document.getElementById("cartLabel").textContent = `${selectedTable} · ${count} Artikel`;
+      document.getElementById("cartTotal").textContent = fmt(sumItems(cart));
+    }
+
+    document.getElementById("setCustomTableBtn").addEventListener("click", () => {
+      const val = document.getElementById("customTableInput").value.trim();
+      if (!val) return;
+      selectedTable = val;
+      document.getElementById("customTableInput").value = "";
+      renderOrder(); renderCartBar();
+      toast(`Tisch „${val}“ gewählt`);
+    });
+    document.getElementById("customTableInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") document.getElementById("setCustomTableBtn").click();
+    });
+    document.getElementById("clearCartBtn").addEventListener("click", () => {
+      cart = {}; renderOrder(); renderCartBar();
+    });
+    document.getElementById("bookCartBtn").addEventListener("click", () => {
+      if (!countItems(cart)) return;
+      if (!state.tables[selectedTable]) state.tables[selectedTable] = {};
+      Object.values(cart).forEach(it => {
+        const k = `${it.name}|${it.price}`;
+        if (!state.tables[selectedTable][k]) state.tables[selectedTable][k] = { name: it.name, price: it.price, qty: 0 };
+        state.tables[selectedTable][k].qty += it.qty;
+      });
+      if (!state.tableMeta) state.tableMeta = {};
+      state.tableMeta[selectedTable] = { lastBy: currentStaff || "Unbekannt", time: new Date().toISOString() };
+      saveState();
+      vibrate(30);
+      toast(`Auf ${selectedTable} gebucht`);
+      cart = {};
+      renderAll();
+    });
+
+    // Pay Modal (starts at 0 for clear per-person billing)
+    function openPayModal(t) {
+      payingTable = t;
+      paySelection = {};
+      Object.keys(state.tables[t] || {}).forEach(k => { paySelection[k] = 0; });
+      document.getElementById("payModalTitle").textContent = `Bezahlen: ${t}`;
+      document.getElementById("cashGivenInput").value = "";
+      document.getElementById("cashChangeOut").textContent = "—";
+      renderPayItems();
+      document.getElementById("payModal").classList.add("open");
+    }
+    function closePayModal() { document.getElementById("payModal").classList.remove("open"); payingTable = null; }
+
+    function renderPayItems() {
+      const items = state.tables[payingTable] || {};
+      const list = document.getElementById("payItemsList");
+      list.innerHTML = Object.entries(items).map(([k, it]) => {
+        const sel = paySelection[k] || 0;
+        const sub = sel > 0 ? `<div style="font-size:0.82rem;font-weight:700;color:var(--accent-dark);">${sel} × ${fmt(it.price)} = ${fmt(sel * it.price)}</div>` : "";
+        return `<div class="pay-item-row">
+          <div style="flex:1;min-width:0;">
+            <div style="font-weight:700;">${esc(it.name)}</div>
+            <div class="muted">${fmt(it.price)} · noch offen: ${it.qty}×</div>
+            ${sub}
+          </div>
+          <div class="qty-control">
+            <button class="qty-btn" data-pdec="${esc(k)}">−</button>
+            <span style="min-width:24px;text-align:center;font-weight:800;">${sel}</span>
+            <button class="qty-btn" data-pinc="${esc(k)}">+</button>
+          </div>
+        </div>`;
+      }).join("");
+
+      list.querySelectorAll("[data-pdec]").forEach(b => b.addEventListener("click", () => {
+        const k = b.dataset.pdec;
+        paySelection[k] = Math.max(0, (paySelection[k] || 0) - 1);
+        renderPayItems();
+      }));
+      list.querySelectorAll("[data-pinc]").forEach(b => b.addEventListener("click", () => {
+        const k = b.dataset.pinc;
+        const max = items[k] ? items[k].qty : 0;
+        paySelection[k] = Math.min(max, (paySelection[k] || 0) + 1);
+        renderPayItems();
+      }));
+
+      const total = sumItems(items);
+      const selEntries = Object.entries(items).filter(([k]) => (paySelection[k] || 0) > 0);
+      const selSum = selEntries.reduce((s, [k, it]) => s + it.price * (paySelection[k] || 0), 0);
+      const preview = document.getElementById("paySelectedPreview");
+      preview.innerHTML = selEntries.length
+        ? `<strong>Ausgewählt:</strong> ` + selEntries.map(([k, it]) => `${paySelection[k]}× ${esc(it.name)}`).join(", ")
+        : "Tippe oben auf + für die Getränke dieser Person.";
+
+      document.getElementById("paySelectedTotal").textContent = fmt(selSum);
+      document.getElementById("payRemainingTotal").textContent = fmt(Math.max(0, total - selSum));
+      document.getElementById("confirmPayBtn").textContent =
+        selSum > 0 && (total - selSum) > 0.001
+          ? `Auswahl bezahlt & nächste Person`
+          : `Auswahl bezahlt`;
+      updateChange();
+    }
+
+    function updateChange() {
+      const items = state.tables[payingTable] || {};
+      const due = Object.entries(items).reduce((s, [k, it]) => s + it.price * (paySelection[k] || 0), 0);
+      const given = parseFloat(String(document.getElementById("cashGivenInput").value).replace(",", "."));
+      const out = document.getElementById("cashChangeOut");
+      if (isNaN(given) || due === 0) { out.textContent = "—"; return; }
+      const diff = given - due;
+      out.textContent = diff >= 0 ? `Rückgeld ${fmt(diff)}` : `Fehlt ${fmt(-diff)}`;
+      out.style.color = diff >= 0 ? "var(--green)" : "var(--red)";
+    }
+
+    document.querySelectorAll("[data-cash]").forEach(b => b.addEventListener("click", () => {
+      const items = state.tables[payingTable] || {};
+      const due = Object.entries(items).reduce((s, [k, it]) => s + it.price * (paySelection[k] || 0), 0);
+      document.getElementById("cashGivenInput").value = b.dataset.cash === "exact" ? due.toFixed(2) : b.dataset.cash;
+      updateChange();
+    }));
+
+    document.getElementById("cashGivenInput").addEventListener("input", updateChange);
+    document.getElementById("closePayModalBtn").addEventListener("click", closePayModal);
+    document.getElementById("paySelectAllBtn").addEventListener("click", () => {
+      Object.entries(state.tables[payingTable] || {}).forEach(([k, it]) => { paySelection[k] = it.qty; });
+      renderPayItems();
+    });
+    document.getElementById("paySelectNoneBtn").addEventListener("click", () => {
+      Object.keys(paySelection).forEach(k => { paySelection[k] = 0; });
+      renderPayItems();
+    });
+    document.getElementById("confirmPayBtn").addEventListener("click", () => {
+      const items = state.tables[payingTable];
+      if (!items) return;
+      const now = new Date().toISOString();
+      let paid = 0;
+      const staffName = currentStaff || "Unbekannt";
+      Object.entries(items).forEach(([k, it]) => {
+        const q = paySelection[k] || 0;
+        if (q > 0) {
+          paid += q;
+          state.sales.push({ time: now, table: payingTable, staff: staffName, name: it.name, price: it.price, qty: q });
+          it.qty -= q;
+          if (it.qty <= 0) delete items[k];
+        }
+      });
+      if (!paid) { toast("Bitte mindestens 1 Artikel auswählen"); return; }
+      if (!Object.keys(items).length) {
+        delete state.tables[payingTable];
+        if (state.tableMeta) delete state.tableMeta[payingTable];
+        saveState();
+        toast(`${payingTable} komplett bezahlt`);
+        closePayModal();
+      } else {
+        saveState();
+        toast("Bezahlt! Nächste Person wählen");
+        paySelection = {};
+        Object.keys(items).forEach(k => { paySelection[k] = 0; });
+        document.getElementById("cashGivenInput").value = "";
+        renderPayItems();
+      }
+      renderAll();
+    });
+
+    // Rename Modal
+    function openRenameModal(t) {
+      renamingTable = t;
+      document.getElementById("renameTableInput").value = t;
+      document.getElementById("renameModal").classList.add("open");
+    }
+    function closeRenameModal() { document.getElementById("renameModal").classList.remove("open"); renamingTable = null; }
+    document.getElementById("closeRenameModalBtn").addEventListener("click", closeRenameModal);
+    document.getElementById("confirmRenameBtn").addEventListener("click", () => {
+      const next = document.getElementById("renameTableInput").value.trim();
+      if (!next || !renamingTable || next === renamingTable) { closeRenameModal(); return; }
+      if (!state.tables[next]) state.tables[next] = {};
+      Object.entries(state.tables[renamingTable]).forEach(([k, it]) => {
+        if (!state.tables[next][k]) state.tables[next][k] = { ...it };
+        else state.tables[next][k].qty += it.qty;
+      });
+      delete state.tables[renamingTable];
+      if (state.tableMeta && state.tableMeta[renamingTable]) {
+        state.tableMeta[next] = state.tableMeta[renamingTable];
+        delete state.tableMeta[renamingTable];
+      }
+      if (selectedTable === renamingTable) selectedTable = next;
+      saveState(); closeRenameModal();
+      toast(`Umbenannt in „${next}“`);
+      renderAll();
+    });
+
+    // Summary
+    function renderSummary() {
+      const rev = state.sales.reduce((s, x) => s + x.price * x.qty, 0);
+      const open = Object.values(state.tables).reduce((s, it) => s + sumItems(it), 0);
+      document.getElementById("statRevenue").textContent = fmt(rev);
+      document.getElementById("statOpen").textContent = fmt(open);
+
+      const byStaff = {};
+      state.sales.forEach(x => {
+        const s = x.staff || "Unbekannt";
+        byStaff[s] = (byStaff[s] || 0) + x.price * x.qty;
+      });
+      const staffEntries = Object.entries(byStaff).sort((a, b) => b[1] - a[1]);
+      document.getElementById("summaryStaffList").innerHTML = staffEntries.length
+        ? staffEntries.map(([name, sum]) => `<div class="item-line"><span>👤 <strong>${esc(name)}</strong></span><span style="font-weight:700;">${fmt(sum)}</span></div>`).join("")
+        : `<div class="muted">Noch keine kassierten Verkäufe.</div>`;
+
+      const agg = {};
+      state.sales.forEach(x => {
+        const k = `${x.name}|${x.price}`;
+        if (!agg[k]) agg[k] = { name: x.name, price: x.price, qty: 0 };
+        agg[k].qty += x.qty;
+      });
+      const entries = Object.values(agg).sort((a, b) => b.qty - a.qty);
+      document.getElementById("summaryItemsList").innerHTML = entries.length
+        ? entries.map(e => `<div class="item-line"><span><strong>${e.qty}×</strong> ${esc(e.name)}</span><span style="font-weight:700;">${fmt(e.price * e.qty)}</span></div>`).join("")
+        : `<div class="muted">Noch keine kassierten Verkäufe.</div>`;
+    }
+
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      const header = "Zeitpunkt;Bedienung;Tisch;Artikel;Menge;Einzelpreis;Gesamt";
+      const rows = state.sales.map(x => [
+        new Date(x.time).toLocaleString("de-DE"),
+        (x.staff || "Unbekannt").replace(/;/g, ","),
+        x.table,
+        x.name.replace(/;/g, ","),
+        x.qty,
+        x.price.toFixed(2).replace(".", ","),
+        (x.price * x.qty).toFixed(2).replace(".", ",")
+      ].join(";"));
+      const blob = new Blob(["\uFEFF" + [header, ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `festkasse-abschluss-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast("Abschluss-CSV gespeichert");
+    });
+
+    document.getElementById("resetDayBtn").addEventListener("click", () => {
+      openConfirm("Tages-Reset", "Alle offenen Tische und Verkäufe löschen? Die Getränkekarte bleibt erhalten.", () => {
+        state.tables = {}; state.tableMeta = {}; state.sales = [];
+        saveState(); renderAll(); toast("Kasse zurückgesetzt");
+      });
+    });
+
+    // Manage Drinks & Staff
+    function renderDrinksManager() {
+      document.getElementById("manageStaffList").innerHTML = state.staff.map(name =>
+        `<span class="pill" style="display:inline-flex;align-items:center;gap:6px;">${esc(name)} ${
+          state.staff.length > 1 ? `<button data-delstaff="${esc(name)}" style="border:none;background:none;color:var(--red);font-weight:800;cursor:pointer;padding:0;">×</button>` : ""
+        }</span>`
+      ).join("");
+      document.querySelectorAll("[data-delstaff]").forEach(b => b.addEventListener("click", () => {
+        const n = b.dataset.delstaff;
+        state.staff = state.staff.filter(x => x !== n);
+        if (currentStaff === n) { currentStaff = state.staff[0] || ""; localStorage.setItem(STAFF_KEY, currentStaff); updateStaffChip(); }
+        saveState(); renderAll();
+      }));
+
+      document.getElementById("newDrinkCat").innerHTML = state.categories.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+      document.getElementById("categoriesList").innerHTML = state.categories.map(c =>
+        `<span class="pill" style="display:inline-flex;align-items:center;gap:6px;">${esc(c)} ${
+          state.categories.length > 1 ? `<button data-delcat="${esc(c)}" style="border:none;background:none;color:var(--red);font-weight:800;cursor:pointer;padding:0;">×</button>` : ""
+        }</span>`
+      ).join("");
+      document.querySelectorAll("[data-delcat]").forEach(b => b.addEventListener("click", () => {
+        const c = b.dataset.delcat;
+        state.categories = state.categories.filter(x => x !== c);
+        state.drinks.forEach(d => { if (d.category === c) d.category = state.categories[0]; });
+        saveState(); renderAll();
+      }));
+
+      const container = document.getElementById("manageDrinksContainer");
+      container.innerHTML = state.categories.map(cat => {
+        const rows = state.drinks.filter(d => d.category === cat).map(d => {
+          const opts = state.categories.map(c => `<option value="${esc(c)}" ${c === d.category ? "selected" : ""}>${esc(c)}</option>`).join("");
+          const curSt = d.status || "Verfügbar";
+          const stOpts = ["Verfügbar", "Ausverkauft", "Aktion"].map(st => `<option value="${st}" ${st === curSt ? "selected" : ""}>${st}</option>`).join("");
+          return `<div class="manage-item">
+            <div class="manage-info"><div class="manage-name">${esc(d.name)}</div><div class="manage-price">${fmt(d.price)}</div></div>
+            <select class="cat-select" data-setstatus="${esc(d.id)}" style="max-width:96px;">${stOpts}</select>
+            <select class="cat-select" data-movecat="${esc(d.id)}">${opts}</select>
+            <button class="btn btn-outline btn-sm" data-up="${esc(d.id)}">↑</button>
+            <button class="btn btn-outline btn-sm" data-down="${esc(d.id)}">↓</button>
+            <button class="btn btn-danger btn-sm" data-del="${esc(d.id)}">🗑</button>
+          </div>`;
+        }).join("");
+        return `<div class="card"><div class="section-title" style="margin-top:0;">${esc(cat)}</div>${rows || `<div class="muted">Keine Getränke.</div>`}</div>`;
+      }).join("");
+
+      container.querySelectorAll("[data-setstatus]").forEach(s => s.addEventListener("change", () => {
+        const d = state.drinks.find(x => x.id === s.dataset.setstatus);
+        if (d) { d.status = s.value; saveState(); renderAll(); toast(`${d.name}: ${s.value}`); }
+      }));
+      container.querySelectorAll("[data-movecat]").forEach(s => s.addEventListener("change", () => {
+        const d = state.drinks.find(x => x.id === s.dataset.movecat);
+        if (d) { d.category = s.value; saveState(); renderAll(); }
+      }));
+      container.querySelectorAll("[data-up]").forEach(b => b.addEventListener("click", () => moveDrink(b.dataset.up, -1)));
+      container.querySelectorAll("[data-down]").forEach(b => b.addEventListener("click", () => moveDrink(b.dataset.down, 1)));
+      container.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => {
+        const d = state.drinks.find(x => x.id === b.dataset.del);
+        if (!d) return;
+        openConfirm("Getränk löschen", `„${d.name}“ entfernen?`, () => {
+          state.drinks = state.drinks.filter(x => x.id !== d.id);
+          saveState(); renderAll();
+        });
+      }));
+    }
+
+    function moveDrink(id, dir) {
+      const d = state.drinks.find(x => x.id === id);
+      if (!d) return;
+      const catItems = state.drinks.filter(x => x.category === d.category);
+      const pos = catItems.findIndex(x => x.id === id);
+      const target = catItems[pos + dir];
+      if (!target) return;
+      const i1 = state.drinks.findIndex(x => x.id === id);
+      const i2 = state.drinks.findIndex(x => x.id === target.id);
+      [state.drinks[i1], state.drinks[i2]] = [state.drinks[i2], state.drinks[i1]];
+      saveState(); renderAll();
+    }
+
+    document.getElementById("addStaffBtn").addEventListener("click", () => {
+      const name = document.getElementById("newStaffInput").value.trim();
+      if (!name || state.staff.includes(name)) return;
+      state.staff.push(name);
+      document.getElementById("newStaffInput").value = "";
+      saveState(); renderAll(); toast(`„${name}“ hinzugefügt`);
+    });
+    document.getElementById("addDrinkBtn").addEventListener("click", () => {
+      const name = document.getElementById("newDrinkName").value.trim();
+      const price = parseFloat(String(document.getElementById("newDrinkPrice").value).replace(",", "."));
+      const cat = document.getElementById("newDrinkCat").value;
+      if (!name || isNaN(price) || price < 0) { toast("Bitte Name und gültigen Preis eingeben"); return; }
+      state.drinks.push({ id: "d" + Date.now(), name, price, category: cat });
+      document.getElementById("newDrinkName").value = "";
+      document.getElementById("newDrinkPrice").value = "";
+      saveState(); renderAll(); toast(`„${name}“ hinzugefügt`);
+    });
+    document.getElementById("addCatBtn").addEventListener("click", () => {
+      const cat = document.getElementById("newCatInput").value.trim();
+      if (!cat || state.categories.includes(cat)) return;
+      state.categories.push(cat);
+      document.getElementById("newCatInput").value = "";
+      saveState(); renderAll(); toast(`Kategorie „${cat}“ angelegt`);
+    });
+
+    // Schnell-Liste
+    function formatMenuAsText() {
+      const lines = [];
+      state.categories.forEach(cat => {
+        state.drinks.filter(d => d.category === cat).forEach(d => {
+          const base = `${cat}; ${d.name}; ${d.price.toFixed(2).replace(".", ",")}`;
+          const st = d.status && d.status !== "Verfügbar" ? `; ${d.status}` : "";
+          lines.push(base + st);
+        });
+      });
+      return lines.join("\n");
+    }
+    document.getElementById("loadQuickListBtn").addEventListener("click", () => {
+      document.getElementById("quickListInput").value = formatMenuAsText();
+      toast("Aktuelle Liste geladen");
+    });
+    document.getElementById("copyQuickListBtn").addEventListener("click", async () => {
+      const text = document.getElementById("quickListInput").value.trim() || formatMenuAsText();
+      try { await navigator.clipboard.writeText(text); toast("In Zwischenablage kopiert!"); }
+      catch {
+        const ta = document.getElementById("quickListInput");
+        ta.value = text; ta.select(); document.execCommand("copy");
+        toast("In Zwischenablage kopiert!");
+      }
+    });
+    document.getElementById("applyQuickListBtn").addEventListener("click", () => {
+      const raw = document.getElementById("quickListInput").value.trim();
+      if (!raw) { toast("Bitte zuerst eine Liste einfügen"); return; }
+      const newCats = []; const newDrinks = [];
+      raw.split(/\r?\n/).forEach((line, i) => {
+        const t = line.trim();
+        if (!t || (i === 0 && /^kategorie\s*;/i.test(t))) return;
+        const p = t.split(";");
+        if (p.length < 3) return;
+        const cat = p[0].trim();
+        const name = p[1].trim();
+        const price = parseFloat(p[2].replace("€", "").trim().replace(",", "."));
+        const status = p[3] ? p[3].trim() : "Verfügbar";
+        if (!cat || !name || isNaN(price) || price < 0) return;
+        if (!newCats.includes(cat)) newCats.push(cat);
+        newDrinks.push({ id: "d" + Date.now() + "_" + i, name, price, category: cat, status });
+      });
+      if (!newDrinks.length) { toast("Keine gültigen Zeilen (Kategorie; Name; Preis)"); return; }
+      state.categories = newCats; state.drinks = newDrinks;
+      saveState(); renderAll(); toast(`${newDrinks.length} Getränke übernommen!`);
+    });
+
+    document.getElementById("confirmCancelBtn").addEventListener("click", closeConfirm);
+    document.getElementById("confirmOkBtn").addEventListener("click", () => {
+      const cb = confirmCallback; closeConfirm(); if (cb) cb();
+    });
+
+    function renderAll() {
+      renderTables(); renderOrder(); renderSummary(); renderDrinksManager(); renderCartBar();
+    }
+
+    updateStaffChip();
+    renderAll();
+    if (!currentStaff) openStaffModal();
+    initFirebaseIfConfigured();
+  </script>
+</body>
+</html>
